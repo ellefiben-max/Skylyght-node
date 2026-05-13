@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Skylight Cloud</title>
+  <style>
+    :root{color-scheme:dark;--bg:#171614;--surface:#1f1e1b;--line:#363431;--text:#e6e2dc;--muted:#9b958d;--primary:#4f98a3;--good:#70b24b;--warn:#edb336}
+    *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+    main{max-width:920px;margin:0 auto;padding:32px 18px 48px;display:grid;gap:18px}
+    header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:22px}
+    h1{font-size:clamp(2rem,5vw,4.5rem);line-height:.95;margin:0;letter-spacing:0;font-weight:750}
+    p{color:var(--muted);line-height:1.55;margin:.6rem 0 0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.board{display:grid;gap:10px}.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+    .name{font-size:1.25rem;font-weight:700}.meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:.86rem}.chip{border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+    a.button,button{min-height:42px;border:0;border-radius:8px;background:var(--primary);color:white;padding:10px 14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .ghost{background:transparent;border:1px solid var(--line);color:var(--text)}code{background:#11100f;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#d8d0c8}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Skylight Cloud</h1>
+        <p>Remote board access for SKYLIGHT 100. The app view uses the same local HTML interface, backed by authenticated board events and queued device commands.</p>
+      </div>
+      <a class="button" href="/app.html">Open UI</a>
+    </header>
+    <section class="panel">
+      <div class="label">Boards</div>
+      <div class="grid" id="boards"></div>
+    </section>
+    <section class="panel">
+      <div class="label">Device setup</div>
+      <p>On the board UI, set Cloud URL to this site origin, enable cloud access, and save. Device requests must include <code>X-Skylight-Board-ID</code> and <code>X-Skylight-Board-Secret</code>.</p>
+    </section>
+  </main>
+  <script>
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function loadBoards(){
+      const r = await fetch('/api/boards');
+      const d = await r.json();
+      const boards = d.boards || [];
+      document.getElementById('boards').innerHTML = boards.map(b => `
+        <article class="board">
+          <div class="name">${esc(b.deviceName || b.boardId)}</div>
+          <div class="meta">
+            <span class="chip">${esc(b.model || 'board')}</span>
+            <span class="chip">${b.lastSeenAt ? 'Seen ' + esc(new Date(b.lastSeenAt).toLocaleString()) : 'Waiting'}</span>
+            <span class="chip">${Number(b.pendingCommands || 0)} queued</span>
+          </div>
+          <a class="button ghost" href="/app.html">Remote access</a>
+        </article>`).join('') || '<p>No boards yet. A demo board is available until hardware connects.</p>';
+    }
+    loadBoards();
+  </script>
+</body>
+</html>

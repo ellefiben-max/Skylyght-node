@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: skylight-cloud
+    env: docker
+    plan: starter
+    healthCheckPath: /api/status
+    disk:
+      name: skylight-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8787
+      - key: SKYLIGHT_DB_PATH
+        value: /app/data/skylight.sqlite
+      - key: SKYLIGHT_WEB_PIN
+        sync: false
